@@ -1,4 +1,4 @@
-from typing import Annotated, Optional
+from typing import Annotated, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, or_, select
@@ -20,7 +20,9 @@ def get_inventory(
     category_id: Optional[int] = None,
     supplier_id: Optional[int] = None,
     search: Optional[str] = None,
-    active_only: bool = True,
+    status_filter: Literal["active", "inactive", "all"] = Query(
+        default="active", alias="status"
+    ),
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
     skip: Annotated[int, Query(ge=0)] = 0,
@@ -33,12 +35,14 @@ def get_inventory(
         or category_id is not None
         or supplier_id is not None
         or search
-        or active_only
+        or status_filter != "all"
     ):
         statement = statement.join(models.Inventory.product)
         product_joined = True
-    if active_only:
+    if status_filter == "active":
         statement = statement.where(models.Product.status.is_(True))
+    elif status_filter == "inactive":
+        statement = statement.where(models.Product.status.is_(False))
     if low_stock:
         statement = statement.where(
             models.Inventory.quantity_on_hand <= models.Product.minimum_stock_lvl

@@ -35,7 +35,7 @@ export async function getLowStockProducts() {
 export async function getInventory(
   limit = null,
   skip = null,
-  active_only = true,
+  status = "active",
   category_id = null,
   supplier_id = null,
   low_stock = false,
@@ -51,7 +51,7 @@ export async function getInventory(
   if (limit != null) params.append("limit", limit);
   if (skip !== null) params.append("skip", skip);
 
-  params.append("active_only", active_only);
+  params.append("status", status);
   params.append("low_stock", low_stock);
   if (category_id !== null && category_id !== "") {
     params.append("category_id", category_id);

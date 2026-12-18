@@ -13,7 +13,14 @@ from backend.routers import (
     users,
 )
 
-app = FastAPI()
+app = FastAPI(
+    title="Peripherals Inventory API",
+    description=(
+        "REST API for inventory management: products, categories, suppliers, "
+        "customers, purchases, sales, stock tracking and role-based users."
+    ),
+    version="0.1.0",
+)
 
 origins = ["http://localhost:5173", "http://localhost:8080"]
 

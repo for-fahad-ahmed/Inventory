@@ -8,6 +8,7 @@ tracking and role-based users with JWT authentication.
 
 - [uv](https://docs.astral.sh/uv/) (installs the correct Python version automatically)
 - A running PostgreSQL database
+- The PostgreSQL `psql` client (only needed to load the optional demo dataset)
 
 ## Setup
 
@@ -40,6 +41,22 @@ for username, name, email, phone and password):
 uv run python -m backend.init_db
 uv run python -m backend.create_owner
 ```
+
+Input rules for `create_owner`:
+
+| Field | Rule |
+|---|---|
+| Username, Name | 1–20 characters |
+| Phone | `92` followed by 10 digits, no `+` or spaces (e.g. `923001234567`) |
+| Password | At least 8 characters |
+
+Alternatively, after running `init_db`, you can load the sample dataset from the repo root (120 products, categories, suppliers, customers, purchases, and sales). Note that it wipes all existing rows first:
+
+```bash
+psql postgresql://username:password@localhost:5432/inventory -f ../seed.sql
+```
+
+All seeded accounts use the demo password `Password123!` (e.g. username `owner`).
 
 Further users are created through the API by the owner.
 

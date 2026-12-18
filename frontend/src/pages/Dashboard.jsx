@@ -95,25 +95,37 @@ export default function Dashboard() {
         <div className="card">
           <h2>Customers</h2>
           <p>Manage your customers</p>
-          <Link to="/customers" className="card-link">
+          <span
+            className="card-link card-link--disabled"
+            aria-disabled="true"
+            title="Coming soon"
+          >
             View customers
-          </Link>
+          </span>
         </div>
 
         <div className="card">
           <h2>Purchases</h2>
           <p>Manage purchases</p>
-          <Link to="/purchases" className="card-link">
+          <span
+            className="card-link card-link--disabled"
+            aria-disabled="true"
+            title="Coming soon"
+          >
             View purchases
-          </Link>
+          </span>
         </div>
 
         <div className="card">
           <h2>Sales</h2>
           <p>Manage Sales</p>
-          <Link to="/sales" className="card-link">
+          <span
+            className="card-link card-link--disabled"
+            aria-disabled="true"
+            title="Coming soon"
+          >
             View sales
-          </Link>
+          </span>
         </div>
       </div>
 
@@ -129,11 +141,21 @@ export default function Dashboard() {
             + Add Product
           </Button>
 
-          <Button type="button" variant="secondary">
+          <Button
+            type="button"
+            variant="secondary"
+            disabled
+            title="Coming soon"
+          >
             + Record Purchase
           </Button>
 
-          <Button type="button" variant="secondary">
+          <Button
+            type="button"
+            variant="secondary"
+            disabled
+            title="Coming soon"
+          >
             + New Sale
           </Button>
         </div>

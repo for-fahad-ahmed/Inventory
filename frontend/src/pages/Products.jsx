@@ -151,6 +151,8 @@ export default function Products() {
     {
       label: "Adjust Stock",
       icon: <PackagePlus size={16} />,
+      disabled: true,
+      title: "Coming soon",
       onClick: () => {},
     },
     row.status

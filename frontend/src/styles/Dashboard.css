@@ -42,6 +42,18 @@
     text-decoration: underline;
 }
 
+.dashboard .card-link--disabled {
+    color: var(--text-muted);
+    opacity: 0.45;
+    cursor: not-allowed;
+    user-select: none;
+}
+
+.dashboard .card-link--disabled:hover {
+    color: var(--text-muted);
+    text-decoration: none;
+}
+
 .dashboard > .main-cards {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

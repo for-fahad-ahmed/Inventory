@@ -129,3 +129,19 @@
 .action-dropdown-item.success:focus-visible svg {
     color: var(--success);
 }
+
+.action-dropdown-item:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.action-dropdown-item:disabled:hover,
+.action-dropdown-item:disabled:focus-visible {
+    background-color: transparent;
+    color: var(--text-secondary);
+}
+
+.action-dropdown-item:disabled:hover svg,
+.action-dropdown-item:disabled:focus-visible svg {
+    color: var(--text-muted);
+}

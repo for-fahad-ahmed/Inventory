@@ -116,6 +116,17 @@
     font-weight: 600;
 }
 
+.tab.tab--disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    user-select: none;
+}
+
+.tab.tab--disabled:hover {
+    background-color: transparent;
+    color: var(--text-nav);
+}
+
 .tab img {
     flex-shrink: 0;
     object-fit: contain;

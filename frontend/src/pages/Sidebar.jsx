@@ -7,12 +7,12 @@ import { getCurrentUser } from "../api/auth";
 const tabs = [
   { label: "Dashboard", path: "/dashboard", icon: "" },
   { label: "Products", path: "/products", icon: "" },
-  { label: "Inventory", path: "/inventory", icon: "" },
-  { label: "Purchases", path: "/purchases", icon: "" },
-  { label: "Sales", path: "/sales", icon: "" },
-  { label: "Suppliers", path: "/suppliers", icon: "" },
-  { label: "Customers", path: "/customers", icon: "" },
-  { label: "Users & Settings", path: "/settings", icon: "" },
+  { label: "Inventory", path: "/inventory", icon: "", disabled: true },
+  { label: "Purchases", path: "/purchases", icon: "", disabled: true },
+  { label: "Sales", path: "/sales", icon: "", disabled: true },
+  { label: "Suppliers", path: "/suppliers", icon: "", disabled: true },
+  { label: "Customers", path: "/customers", icon: "", disabled: true },
+  { label: "Users & Settings", path: "/settings", icon: "", disabled: true },
 ];
 
 export default function Sidebar() {
@@ -77,21 +77,40 @@ export default function Sidebar() {
         <ul className="tabs">
           {tabs.map((tab) => (
             <li key={tab.path}>
-              <NavLink
-                to={tab.path}
-                className={({ isActive }) => `tab${isActive ? " active" : ""}`}
-              >
-                {tab.icon && (
-                  <img
-                    src={tab.icon}
-                    width="25"
-                    height="25"
-                    alt=""
-                    aria-hidden="true"
-                  />
-                )}
-                <span>{tab.label}</span>
-              </NavLink>
+              {tab.disabled ? (
+                <span
+                  className="tab tab--disabled"
+                  aria-disabled="true"
+                  title="Coming soon"
+                >
+                  {tab.icon && (
+                    <img
+                      src={tab.icon}
+                      width="25"
+                      height="25"
+                      alt=""
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>{tab.label}</span>
+                </span>
+              ) : (
+                <NavLink
+                  to={tab.path}
+                  className={({ isActive }) => `tab${isActive ? " active" : ""}`}
+                >
+                  {tab.icon && (
+                    <img
+                      src={tab.icon}
+                      width="25"
+                      height="25"
+                      alt=""
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>{tab.label}</span>
+                </NavLink>
+              )}
             </li>
           ))}
         </ul>

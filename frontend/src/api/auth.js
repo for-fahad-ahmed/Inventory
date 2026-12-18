@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:8000";
+import { API_URL } from "./client.js";
 
 export async function loginUser(username, password) {
   const body = new URLSearchParams();

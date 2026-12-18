@@ -101,8 +101,15 @@
 }
 
 .btn:disabled {
-    opacity: 0.65;
+    opacity: 0.45;
     cursor: not-allowed;
     box-shadow: none;
+    transform: none;
+}
+
+.btn-secondary:disabled:hover,
+.btn-secondary:disabled:active {
+    background-color: var(--bg-hover);
+    border-color: var(--border-default);
     transform: none;
 }

@@ -35,6 +35,7 @@ export default function ActionDropdown({ actions = [] }) {
   }, [open]);
 
   const handleAction = (action) => {
+    if (action.disabled) return;
     setOpen(false);
     action.onClick?.();
   };
@@ -58,6 +59,8 @@ export default function ActionDropdown({ actions = [] }) {
               <button
                 type="button"
                 role="menuitem"
+                disabled={Boolean(action.disabled)}
+                title={action.title}
                 className={`action-dropdown-item ${
                   action.danger ? "danger" : action.success ? "success" : ""
                 }`}

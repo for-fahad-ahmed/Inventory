@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
-import { Eye, PackagePlus, Pencil, Trash2 } from "lucide-react";
+import { Eye, PackagePlus, Pencil, RotateCcw, Trash2 } from "lucide-react";
 import "../styles/Product.css";
 import Button from "../components/Button.jsx";
 import ProductDialog from "../components/ProductDialog.jsx";
 import ActionDropdown from "../components/ActionDropdown.jsx";
 import ConfirmationDialog from "../components/ConfirmationDialog.jsx";
+import DetailsDialog from "../components/DetailsDialog.jsx";
 import Toast from "../components/Toast.jsx";
 import { getInventory } from "../api/inventory.js";
-import { DeactivateProduct } from "../api/products.js";
+import { DeactivateProduct, UpdateProduct } from "../api/products.js";
 import DataTable from "../components/DataTable.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import Pagination from "../components/Pagination.jsx";
@@ -16,9 +17,10 @@ import { getAllSuppliers } from "../api/suppliers.js";
 
 export default function Products() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [viewingProduct, setViewingProduct] = useState(null);
   const [editingProduct, setEditingProduct] = useState(null);
-  const [productToDeactivate, setProductToDeactivate] = useState(null);
-  const [deactivating, setDeactivating] = useState(false);
+  const [productToToggle, setProductToToggle] = useState(null);
+  const [togglingStatus, setTogglingStatus] = useState(false);
   const [toast, setToast] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -37,12 +39,11 @@ export default function Products() {
   const [suppliersLoading, setSuppliersLoading] = useState(false);
   const [suppliersError, setSuppliersError] = useState("");
 
-  const [activeOnly, setActiveOnly] = useState(true);
   const [lowStockOnly, setLowStockOnly] = useState(false);
   const [filters, setFilters] = useState({
     categoryId: null,
     supplierId: null,
-    activeOnly: true,
+    status: "active",
     lowStockOnly: false,
     search: "",
   });
@@ -52,13 +53,14 @@ export default function Products() {
     const formData = new FormData(e.currentTarget);
     const categoryVal = formData.get("category");
     const supplierVal = formData.get("suppliers");
+    const statusVal = formData.get("status") || "active";
     const searchVal = formData.get("search") || "";
 
     setPage(1);
     setFilters({
       categoryId: categoryVal ? Number(categoryVal) : null,
       supplierId: supplierVal ? Number(supplierVal) : null,
-      activeOnly,
+      status: statusVal.toString(),
       lowStockOnly,
       search: searchVal.toString(),
     });
@@ -106,7 +108,7 @@ export default function Products() {
       const data = await getInventory(
         limit,
         skip,
-        filters.activeOnly,
+        filters.status,
         filters.categoryId,
         filters.supplierId,
         filters.lowStockOnly,
@@ -139,7 +141,7 @@ export default function Products() {
     {
       label: "View Details",
       icon: <Eye size={16} />,
-      onClick: () => {},
+      onClick: () => setViewingProduct(row),
     },
     {
       label: "Edit Product",
@@ -151,18 +153,41 @@ export default function Products() {
       icon: <PackagePlus size={16} />,
       onClick: () => {},
     },
-    {
-      label: "Deactivate Product",
-      icon: <Trash2 size={16} />,
-      divider: true,
-      danger: true,
-      onClick: () => setProductToDeactivate(row),
-    },
+    row.status
+      ? {
+          label: "Deactivate Product",
+          icon: <Trash2 size={16} />,
+          divider: true,
+          danger: true,
+          onClick: () => setProductToToggle(row),
+        }
+      : {
+          label: "Activate Product",
+          icon: <RotateCcw size={16} />,
+          divider: true,
+          success: true,
+          onClick: () => setProductToToggle(row),
+        },
   ];
 
   const productColumns = [
     { key: "product_code", label: "Product Code", mono: true },
-    { key: "name", label: "Product Name" },
+    {
+      key: "name",
+      label: "Product Name",
+      render: (value, row) => (
+        <span className="product-name-cell">
+          <span
+            className={`status-dot ${
+              row.status ? "status-dot--active" : "status-dot--inactive"
+            }`}
+            title={row.status ? "Active" : "Inactive"}
+            aria-label={row.status ? "Active" : "Inactive"}
+          />
+          <span>{value}</span>
+        </span>
+      ),
+    },
     { key: "description", label: "Description" },
     { key: "quantity_on_hand", label: "Available Stock", align: "right" },
     { key: "minimum_stock_lvl", label: "Minimum Stock", align: "right" },
@@ -176,34 +201,63 @@ export default function Products() {
     },
   ];
 
-  const handleConfirmDeactivate = async () => {
-    if (!productToDeactivate) return;
+  const handleConfirmToggleStatus = async () => {
+    if (!productToToggle || togglingStatus) return;
+
+    const isDeactivating = Boolean(productToToggle.status);
+    const targetName = productToToggle.name || "Product";
 
     try {
-      setDeactivating(true);
-      await DeactivateProduct(productToDeactivate.id);
+      setTogglingStatus(true);
+      if (isDeactivating) {
+        await DeactivateProduct(productToToggle.id);
+      } else {
+        await UpdateProduct(productToToggle.id, { status: true });
+      }
 
-      const deactivatedName = productToDeactivate.name || "Product";
-      setProductToDeactivate(null);
+      setProductToToggle(null);
       setToast({
-        message: `Product "${deactivatedName}" deactivated successfully!`,
+        message: isDeactivating
+          ? `Product "${targetName}" deactivated successfully!`
+          : `Product "${targetName}" activated successfully!`,
         type: "success",
       });
 
-      if (products.length === 1 && page > 1) {
+      const leavesCurrentFilter =
+        (isDeactivating && filters.status === "active") ||
+        (!isDeactivating && filters.status === "inactive");
+
+      if (leavesCurrentFilter && products.length === 1 && page > 1) {
         setPage((prev) => prev - 1);
       } else {
         fetchData();
       }
     } catch (err) {
-      setProductToDeactivate(null);
+      setProductToToggle(null);
       setToast({
-        message: err.message || "Failed to deactivate product",
+        message:
+          err.message ||
+          (isDeactivating
+            ? "Failed to deactivate product"
+            : "Failed to activate product"),
         type: "error",
       });
     } finally {
-      setDeactivating(false);
+      setTogglingStatus(false);
     }
+  };
+
+  const formatDateTime = (value) => {
+    if (!value) return "—";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "—";
+    return date.toLocaleString(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
   };
 
   const formattedProducts = products.map((item, index) => ({
@@ -214,11 +268,87 @@ export default function Products() {
     raw_description: item.product?.description ?? "",
     category_id: item.product?.category_id,
     supplier_id: item.product?.supplier_id,
+    status: item.product?.status ?? true,
+    created_at: formatDateTime(item.product?.created_at),
+    updated_at: formatDateTime(item.updated_at),
     quantity_on_hand: item.quantity_on_hand,
     minimum_stock_lvl: item.product?.minimum_stock_lvl,
     cost_price: Number(item.product?.cost_price ?? 0).toFixed(2),
     selling_price: Number(item.product?.selling_price ?? 0).toFixed(2),
   }));
+
+  const getCategoryName = (categoryId) => {
+    if (categoryId === null || categoryId === undefined) return "—";
+    const match = categories.find((cat) => cat.id === Number(categoryId));
+    return match ? match.name : `Category #${categoryId}`;
+  };
+
+  const getSupplierName = (supplierId) => {
+    if (supplierId === null || supplierId === undefined) return "—";
+    const match = suppliers.find((sup) => sup.id === Number(supplierId));
+    return match ? match.name : `Supplier #${supplierId}`;
+  };
+
+  const viewingProductFields = viewingProduct
+    ? [
+        {
+          label: "Product Code",
+          value: viewingProduct.product_code,
+          mono: true,
+        },
+        {
+          label: "Product Name",
+          value: viewingProduct.name,
+        },
+        {
+          label: "Category",
+          value: getCategoryName(viewingProduct.category_id),
+        },
+        {
+          label: "Supplier",
+          value: getSupplierName(viewingProduct.supplier_id),
+        },
+        {
+          label: "Available Stock",
+          value: viewingProduct.quantity_on_hand,
+          mono: true,
+          variant:
+            viewingProduct.quantity_on_hand <= viewingProduct.minimum_stock_lvl
+              ? "danger"
+              : undefined,
+        },
+        {
+          label: "Minimum Stock Level",
+          value: viewingProduct.minimum_stock_lvl,
+          mono: true,
+        },
+        {
+          label: "Cost Price",
+          value: viewingProduct.cost_price,
+          mono: true,
+        },
+        {
+          label: "Selling Price",
+          value: viewingProduct.selling_price,
+          mono: true,
+        },
+        {
+          label: "Created At",
+          value: viewingProduct.created_at,
+          mono: true,
+        },
+        {
+          label: "Last Stock Update",
+          value: viewingProduct.updated_at,
+          mono: true,
+        },
+        {
+          label: "Description",
+          value: viewingProduct.description,
+          fullWidth: true,
+        },
+      ]
+    : [];
 
   let content;
 
@@ -344,16 +474,16 @@ export default function Products() {
             </select>
           </div>
 
-          <div className="filter-toggles">
-            <label className="checkbox-filter">
-              <input
-                type="checkbox"
-                checked={activeOnly}
-                onChange={(e) => setActiveOnly(e.target.checked)}
-              />
-              <span>Active Only</span>
-            </label>
+          <div className="filter-field">
+            <label htmlFor="status">Status</label>
+            <select id="status" name="status" defaultValue="active">
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+              <option value="all">All</option>
+            </select>
+          </div>
 
+          <div className="filter-toggles">
             <label className="checkbox-filter">
               <input
                 type="checkbox"
@@ -386,15 +516,50 @@ export default function Products() {
         onProductUpdated={handleProductUpdated}
       />
 
+      <DetailsDialog
+        isOpen={Boolean(viewingProduct)}
+        onClose={() => setViewingProduct(null)}
+        title="Product Details"
+        subtitle={
+          viewingProduct
+            ? `Full catalog & inventory information for ${viewingProduct.name}.`
+            : ""
+        }
+        badge={
+          viewingProduct
+            ? {
+                label: viewingProduct.status ? "Active" : "Inactive",
+                variant: viewingProduct.status ? "success" : "danger",
+              }
+            : null
+        }
+        fields={viewingProductFields}
+        editLabel="Edit Product"
+        onEdit={() => {
+          const target = viewingProduct;
+          setViewingProduct(null);
+          setEditingProduct(target);
+        }}
+      />
+
       <ConfirmationDialog
-        isOpen={Boolean(productToDeactivate)}
-        title="Deactivate Product"
-        message={`Are you sure you want to deactivate "${productToDeactivate?.name || "this product"}"? It will be hidden from active inventory.`}
-        confirmLabel="Deactivate"
-        loadingLabel="Deactivating..."
-        isLoading={deactivating}
-        onConfirm={handleConfirmDeactivate}
-        onCancel={() => setProductToDeactivate(null)}
+        isOpen={Boolean(productToToggle)}
+        title={
+          productToToggle?.status ? "Deactivate Product" : "Activate Product"
+        }
+        message={
+          productToToggle?.status
+            ? `Are you sure you want to deactivate "${productToToggle?.name || "this product"}"? It will be hidden from active inventory.`
+            : `Are you sure you want to activate "${productToToggle?.name || "this product"}"? It will be restored to active inventory.`
+        }
+        confirmLabel={productToToggle?.status ? "Deactivate" : "Activate"}
+        loadingLabel={
+          productToToggle?.status ? "Deactivating..." : "Activating..."
+        }
+        variant={productToToggle?.status ? "danger" : "success"}
+        isLoading={togglingStatus}
+        onConfirm={handleConfirmToggleStatus}
+        onCancel={() => setProductToToggle(null)}
       />
 
       <div className="products-table-container">

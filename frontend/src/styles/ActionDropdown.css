@@ -110,3 +110,22 @@
 .action-dropdown-item.danger:focus-visible svg {
     color: var(--danger);
 }
+
+.action-dropdown-item.success {
+    color: var(--success);
+}
+
+.action-dropdown-item.success svg {
+    color: var(--success);
+}
+
+.action-dropdown-item.success:hover,
+.action-dropdown-item.success:focus-visible {
+    background-color: rgba(16, 185, 129, 0.14);
+    color: var(--success);
+}
+
+.action-dropdown-item.success:hover svg,
+.action-dropdown-item.success:focus-visible svg {
+    color: var(--success);
+}

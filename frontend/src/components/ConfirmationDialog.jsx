@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import "../styles/ConfirmationDialog.css";
 import Button from "./Button.jsx";
 
@@ -52,8 +52,15 @@ export default function ConfirmationDialog({
     >
       <div className="confirm-dialog-body">
         <div className="confirm-dialog-header">
-          <div className="confirm-dialog-icon" aria-hidden="true">
-            <AlertTriangle size={22} />
+          <div
+            className={`confirm-dialog-icon confirm-dialog-icon--${variant}`}
+            aria-hidden="true"
+          >
+            {variant === "danger" ? (
+              <AlertTriangle size={22} />
+            ) : (
+              <CheckCircle2 size={22} />
+            )}
           </div>
 
           <div className="confirm-dialog-text">

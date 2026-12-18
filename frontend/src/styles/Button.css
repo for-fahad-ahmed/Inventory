@@ -84,6 +84,22 @@
     transform: translateY(1px);
 }
 
+.btn-success {
+    background-color: var(--success);
+    color: #ffffff;
+    border-color: transparent;
+}
+
+.btn-success:hover {
+    background-color: #059669;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+}
+
+.btn-success:active {
+    background-color: #047857;
+    transform: translateY(1px);
+}
+
 .btn:disabled {
     opacity: 0.65;
     cursor: not-allowed;

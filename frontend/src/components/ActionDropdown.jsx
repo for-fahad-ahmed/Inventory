@@ -59,7 +59,7 @@ export default function ActionDropdown({ actions = [] }) {
                 type="button"
                 role="menuitem"
                 className={`action-dropdown-item ${
-                  action.danger ? "danger" : ""
+                  action.danger ? "danger" : action.success ? "success" : ""
                 }`}
                 onClick={() => handleAction(action)}
               >

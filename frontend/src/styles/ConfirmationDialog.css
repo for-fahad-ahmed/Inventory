@@ -42,6 +42,18 @@
     color: var(--danger-light);
 }
 
+.confirm-dialog-icon--primary {
+    background: rgba(255, 106, 0, 0.12);
+    border-color: rgba(255, 106, 0, 0.3);
+    color: var(--accent);
+}
+
+.confirm-dialog-icon--success {
+    background: rgba(16, 185, 129, 0.12);
+    border-color: rgba(16, 185, 129, 0.3);
+    color: var(--success);
+}
+
 .confirm-dialog-text {
     display: flex;
     flex-direction: column;

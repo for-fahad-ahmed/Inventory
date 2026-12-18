@@ -8,7 +8,7 @@ export async function getAllCategories() {
   }
 
   try {
-    const response = await fetch(`${API_URL}/categories`, {
+    const response = await fetch(`${API_URL}/categories/`, {
       method: "GET",
       headers: {
         Authorization: `Bearer ${token}`,
@@ -24,7 +24,7 @@ export async function getAllCategories() {
         throw new Error("Session expired. Please log in again.");
       }
 
-      if (response.status == 403) {
+      if (response.status === 403) {
         throw new Error("You don't have permission to access categories.");
       }
       throw new Error(

@@ -8,7 +8,7 @@ export async function getAllSuppliers() {
   }
 
   try {
-    const response = await fetch(`${API_URL}/suppliers`, {
+    const response = await fetch(`${API_URL}/suppliers/`, {
       method: "GET",
       headers: {
         Authorization: `Bearer ${token}`,

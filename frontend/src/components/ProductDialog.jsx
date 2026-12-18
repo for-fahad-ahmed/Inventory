@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import Dialog from "./Dialog.jsx";
 import Button from "./Button.jsx";
 import { getAllSuppliers } from "../api/suppliers.js";
@@ -13,7 +12,6 @@ export default function ProductDialog({
   onProductCreated,
   onProductUpdated,
 }) {
-  const navigate = useNavigate();
   const isEditMode = Boolean(product);
 
   const [suppliers, setSuppliers] = useState([]);
@@ -226,7 +224,8 @@ export default function ProductDialog({
             <button
               type="button"
               className="helper-action-btn"
-              onClick={() => navigate("/settings")}
+              disabled
+              title="Coming soon"
             >
               + Add Category
             </button>
@@ -284,7 +283,8 @@ export default function ProductDialog({
             <button
               type="button"
               className="helper-action-btn"
-              onClick={() => navigate("/suppliers")}
+              disabled
+              title="Coming soon"
             >
               + Add Supplier
             </button>

@@ -28,14 +28,14 @@ TRUNCATE stock_movements, payments, sale_details, sales,
 RESTART IDENTITY CASCADE;
 
 -- ---------------------------------------------------------------------
--- USERS  (password_hash is a placeholder - see the UPDATE at the bottom)
+-- USERS  (default demo password for all seed users: Password123!)
 -- ---------------------------------------------------------------------
 INSERT INTO users (name, username, email, phone, password_hash, role, status, last_login_at, created_at)
 SELECT v.name,
        v.username,
        v.username || '@shop.pk',
        '92300' || lpad(v.i::text, 7, '0'),
-       'PASTE_ARGON2_HASH_HERE',
+       '$argon2id$v=19$m=65536,t=3,p=4$ZAO5CBO5i15K9gcYATHvVA$/tO8GG79AsXxcfJcC05s5WlUPAQPqsnyRzcP1zJ0Qmw',
        v.role::role,
        TRUE,
        now() - random() * 10 * INTERVAL '1 day',
@@ -347,9 +347,9 @@ SELECT setval(pg_get_serial_sequence('sales',     'id'), (SELECT max(id) FROM sa
 COMMIT;
 
 -- =====================================================================
--- Set a real password for all seed users (login will fail until you do).
--- Generate a hash once with:
---   python -c "from argon2 import PasswordHasher; print(PasswordHasher().hash('Password123!'))"
+-- All seed users default to password: Password123! (e.g. username: owner)
+-- To change the password for all seed users, generate a new hash with:
+--   uv run python -c "from argon2 import PasswordHasher; print(PasswordHasher().hash('NewPassword!'))"
 -- then run:
 --   UPDATE users SET password_hash = '<paste hash here>';
 -- =====================================================================

@@ -201,6 +201,19 @@
     color: var(--text-primary);
 }
 
+.helper-action-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    color: var(--text-muted);
+    border-color: var(--border-default);
+}
+
+.helper-action-btn:disabled:hover {
+    background-color: transparent;
+    border-color: var(--border-default);
+    color: var(--text-muted);
+}
+
 .form-group input::placeholder,
 .form-group textarea::placeholder,
 .form-group select::placeholder {
